@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TechGear PC - Chuyên Máy Tính & Linh Kiện Chính Hãng</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <header class="navbar">
+    <div class="navbar-top">
+      <div>Chuyên Linh Kiện Máy Tính, Laptop Gaming & Gear Chính Hãng</div>
+      <div id="top-user-area">
+        <a href="/login" style="color: white; text-decoration: none; font-weight: bold;">Đăng Nhập / Đăng Ký</a>
+      </div>
+    </div>
+    <div class="navbar-main">
+      <div class="logo" onclick="showSection('home')">💻 TechGear PC</div>
+      <div class="search-bar">
+        <input type="text" id="global-search" placeholder="Tìm kiếm RTX 4070, Core i9, Laptop ROG, SSD...">
+        <button onclick="executeSearch()">🔍 Tìm</button>
+      </div>
+      <div class="nav-actions">
+        <button class="nav-btn" onclick="showSection('home')">Trang Chủ</button>
+        <button class="nav-btn" onclick="showSection('catalog')">Danh Mục SP</button>
+        <button class="nav-btn" onclick="showSection('orders')">Đơn Hàng</button>
+        <button class="nav-btn" onclick="showSection('profile')">Tài Khoản</button>
+        <button class="nav-btn cart-btn" onclick="showSection('cart')">🛒 Giỏ Hàng (<span id="cart-badge">0</span>)</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- 1. LANDING PAGE -->
+    <section id="sec-home" class="page-sec">
+      <div class="hero-banner">
+        <div>
+          <h1>SIÊU SALE LINH KIỆN PC & LAPTOP GAMING</h1>
+          <p>Cam kết 100% linh kiện máy tính chính hãng - Tích điểm 10% cho mọi đơn hàng - Giao hỏa tốc</p>
+        </div>
+        <button class="btn-primary" style="background: #ffeb3b; color: #222; font-size: 15px; padding: 12px 24px;" onclick="showSection('catalog')">KHÁM PHÁ NGAY</button>
+      </div>
+
+      <div class="category-bar">
+        <div class="cat-item" onclick="filterByCategory('Laptops')">💻 Laptop</div>
+        <div class="cat-item" onclick="filterByCategory('VGA')">🎮 Card Đồ Họa</div>
+        <div class="cat-item" onclick="filterByCategory('CPU')">🧠 Vi Xử Lý CPU</div>
+        <div class="cat-item" onclick="filterByCategory('RAM')">⚡ Bộ Nhớ RAM</div>
+        <div class="cat-item" onclick="filterByCategory('Storage')">💾 Ổ Cứng SSD</div>
+        <div class="cat-item" onclick="filterByCategory('Monitors')">🖥️ Màn Hình</div>
+        <div class="cat-item" onclick="filterByCategory('Peripherals')">⌨️ Linh Kiện Ngoại Vi</div>
+      </div>
+
+      <div class="section-header">
+        <h2>🔥 Sản Phẩm Mới Nhất (New Products)</h2>
+        <a href="#" onclick="showSection('catalog')" style="color: var(--shopee-orange); font-size: 13px; text-decoration: none;">Xem tất cả ></a>
+      </div>
+      <div id="home-new-grid" class="product-grid"></div>
+      <div id="home-new-pagination" class="pagination"></div>
+
+      <div class="section-header">
+        <h2>⭐ Sản Phẩm Bán Chạy Nhất (Best Sellers)</h2>
+      </div>
+      <div id="home-best-grid" class="product-grid"></div>
+      <div id="home-best-pagination" class="pagination"></div>
+
+      <div class="section-header">
+        <h2>💻 Danh Mục Laptop Gaming</h2>
+      </div>
+      <div id="home-laptop-grid" class="product-grid"></div>
+
+      <div class="section-header">
+        <h2>🖥️ Danh Mục Màn Hình</h2>
+      </div>
+      <div id="home-monitor-grid" class="product-grid"></div>
+
+      <div class="section-header">
+        <h2>💾 Danh Mục Ổ Cứng (Storage)</h2>
+      </div>
+      <div id="home-storage-grid" class="product-grid"></div>
+    </section>
+
+    <!-- 2. PRODUCT CATALOG & FILTERING -->
+    <section id="sec-catalog" class="page-sec hidden">
+      <div class="catalog-layout">
+        <aside class="sidebar">
+          <h3 style="margin-bottom: 12px; border-bottom: 1px solid #eee; padding-bottom: 8px;">🔍 Bộ Lọc Tìm Kiếm</h3>
+          <div class="filter-group">
+            <label>Danh mục linh kiện:</label>
+            <select id="cat-category" onchange="loadCatalog(1)">
+              <option value="">Tất cả danh mục</option>
+              <option value="Laptops">Laptops</option>
+              <option value="VGA">Card Màn Hình (VGA)</option>
+              <option value="CPU">Vi Xử Lý (CPU)</option>
+              <option value="RAM">RAM</option>
+              <option value="Storage">Ổ Cứng (SSD)</option>
+              <option value="Monitors">Màn Hình</option>
+              <option value="Peripherals">Linh kiện ngoại vi</option>
+            </select>
+          </div>
+          <div class="filter-group">
+            <label>Thương hiệu:</label>
+            <select id="cat-brand" onchange="loadCatalog(1)">
+              <option value="">Tất cả hãng</option>
+              <option value="ASUS">ASUS</option>
+              <option value="NVIDIA">NVIDIA</option>
+              <option value="Intel">Intel</option>
+              <option value="Samsung">Samsung</option>
+              <option value="Corsair">Corsair</option>
+              <option value="Logitech">Logitech</option>
+            </select>
+          </div>
+          <div class="filter-group">
+            <label>Khoảng giá (VNĐ):</label>
+            <input type="number" id="cat-min" placeholder="Từ (VD: 3000000)">
+            <input type="number" id="cat-max" placeholder="Đến (VD: 40000000)" style="margin-top: 6px;">
+          </div>
+          <div class="filter-group">
+            <label>Sắp xếp theo (4 tiêu chí):</label>
+            <select id="cat-sort" onchange="loadCatalog(1)">
+              <option value="name_asc">Tên: A đến Z</option>
+              <option value="name_desc">Tên: Z đến A</option>
+              <option value="price_asc">Giá: Thấp đến Cao</option>
+              <option value="price_desc">Giá: Cao đến Thấp</option>
+            </select>
+          </div>
+          <button class="btn-primary" style="width: 100%;" onclick="loadCatalog(1)">ÁP DỤNG BỘ LỌC</button>
+        </aside>
+
+        <div style="flex: 1;">
+          <div id="catalog-grid" class="product-grid"></div>
+          <div id="catalog-pagination" class="pagination"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. PRODUCT DETAIL & WEBSOCKET REVIEWS -->
+    <section id="sec-detail" class="page-sec hidden">
+      <button onclick="showSection('catalog')" style="margin-bottom: 15px; padding: 8px 14px; cursor: pointer; background: white; border: 1px solid #ddd;">← Quay lại danh sách</button>
+      <div id="detail-content"></div>
+
+      <div class="box-panel" style="margin-top: 20px;">
+        <h3 style="margin-bottom: 15px;">💬 Đánh Giá & Bình Luận Sản Phẩm (Realtime WebSocket)</h3>
+        <div style="display: flex; flex-direction: column; gap: 10px; max-width: 550px; margin-bottom: 20px;">
+          <select id="rev-rating" style="padding: 8px; border: 1px solid #ddd;">
+            <option value="5">⭐⭐⭐⭐⭐ (5 Sao - Yêu cầu đăng nhập)</option>
+            <option value="4">⭐⭐⭐⭐ (4 Sao)</option>
+            <option value="3">⭐⭐⭐ (3 Sao)</option>
+            <option value="2">⭐⭐ (2 Sao)</option>
+            <option value="1">⭐ (1 Sao)</option>
+          </select>
+          <textarea id="rev-comment" rows="3" placeholder="Viết bình luận của bạn (Khách không đăng nhập vẫn có thể bình luận)..." style="padding: 10px; border: 1px solid #ddd;"></textarea>
+          <button class="btn-primary" style="width: fit-content;" onclick="postReview()">GỬI BÌNH LUẬN / ĐÁNH GIÁ</button>
+        </div>
+        <div id="reviews-container"></div>
+      </div>
+    </section>
+
+    <!-- 4. CART & CHECKOUT -->
+    <section id="sec-cart" class="page-sec hidden">
+      <h2 style="margin-bottom: 15px;">🛒 Giỏ Hàng & Thanh Toán</h2>
+      <table class="cart-table">
+        <thead>
+          <tr>
+            <th>Sản Phẩm</th>
+            <th>Biến Thể</th>
+            <th>Đơn Giá</th>
+            <th>Số Lượng</th>
+            <th>Thành Tiền</th>
+            <th>Xóa</th>
+          </tr>
+        </thead>
+        <tbody id="cart-tbody"></tbody>
+      </table>
+
+      <div class="checkout-grid">
+        <div class="box-panel">
+          <h3 style="margin-bottom: 15px;">📍 Thông Tin Giao Hàng (Hỗ trợ Mua Không Cần Đăng Nhập)</h3>
+          <div style="margin-bottom: 10px;">
+            <label style="font-size: 13px; font-weight: bold;">Email nhận hóa đơn (*):</label>
+            <input type="email" id="chk-email" placeholder="Nhập email để nhận đơn hàng..." style="width: 100%; padding: 9px; margin-top: 4px; border: 1px solid #ddd;">
+          </div>
+          <div style="margin-bottom: 10px;">
+            <label style="font-size: 13px; font-weight: bold;">Họ và tên người nhận (*):</label>
+            <input type="text" id="chk-name" placeholder="Nhập họ tên..." style="width: 100%; padding: 9px; margin-top: 4px; border: 1px solid #ddd;">
+          </div>
+          <div style="margin-bottom: 10px;">
+            <label style="font-size: 13px; font-weight: bold;">Địa chỉ giao hàng (*):</label>
+            <select id="chk-address-select" class="hidden" onchange="onSelectSavedAddress(this.value)" style="width: 100%; padding: 8px; margin-top: 4px; border: 1px solid #ddd; border-radius: 4px; background: #fff;">
+            </select>
+            <input type="text" id="chk-address" placeholder="Nhập địa chỉ giao hàng..." style="width: 100%; padding: 9px; margin-top: 6px; border: 1px solid #ddd;">
+          </div>
+        </div>
+
+        <div class="box-panel">
+          <h3 style="margin-bottom: 15px;">💳 Thanh Toán & Khuyến Mãi</h3>
+          <div style="display: flex; gap: 8px; margin-bottom: 10px;">
+            <input type="text" id="chk-coupon" placeholder="Mã giảm giá 5 ký tự (VD: PC10K)" maxlength="5" style="flex: 1; padding: 9px; border: 1px solid #ddd; text-transform: uppercase;">
+            <button class="btn-primary" onclick="checkCoupon()">Áp Dụng</button>
+          </div>
+          <p id="coupon-status" style="font-size: 13px; margin-bottom: 12px; font-weight: bold;"></p>
+
+          <div id="loyalty-box" class="hidden" style="background: #fff8e1; padding: 10px; border-radius: 4px; margin-bottom: 12px; font-size: 13px;">
+            <label style="cursor: pointer;">
+              <input type="checkbox" id="chk-use-points" onchange="renderCart()">
+              Sử dụng <strong id="avail-points">0</strong> điểm tích lũy (Giảm <strong id="avail-points-vnd">0 đ</strong>)
+            </label>
+          </div>
+
+          <div style="margin: 15px 0; border-top: 1px solid #eee; padding-top: 12px;">
+            <label style="font-size: 13px; font-weight: bold; display: block; margin-bottom: 8px;">Phương thức thanh toán:</label>
+            <div style="display: flex; flex-direction: column; gap: 6px; font-size: 14px;">
+              <label><input type="radio" name="payment_method" value="COD" checked> 📦 Thanh toán khi nhận hàng (COD)</label>
+              <label><input type="radio" name="payment_method" value="MoMo"> 🟣 Ví điện tử MoMo (Quét mã QR Sandbox)</label>
+              <label><input type="radio" name="payment_method" value="ZaloPay"> 🟢 Ví điện tử ZaloPay</label>
+              <label><input type="radio" name="payment_method" value="VNPay"> 🔵 Cổng thanh toán VNPay QR</label>
+            </div>
+          </div>
+
+          <div style="line-height: 1.9; font-size: 14px; border-top: 1px solid #eee; padding-top: 10px;">
+            <div style="display: flex; justify-content: space-between;"><span>Tạm tính:</span> <span id="val-sub">0 đ</span></div>
+            <div style="display: flex; justify-content: space-between;"><span>Giảm giá:</span> <span id="val-disc" style="color: green;">0 đ</span></div>
+            <div style="display: flex; justify-content: space-between;"><span>Thuế VAT (10%):</span> <span id="val-tax">0 đ</span></div>
+            <div style="display: flex; justify-content: space-between;"><span>Phí vận chuyển:</span> <span>30,000 đ</span></div>
+            <div style="display: flex; justify-content: space-between; font-size: 18px; font-weight: bold; color: var(--shopee-orange); margin-top: 8px;">
+              <span>Tổng Thanh Toán:</span> <span id="val-total">0 đ</span>
+            </div>
+            <p style="font-size: 12px; color: #666; margin-top: 4px;">🎁 Hoàn tích lũy 10% giá trị đơn hàng vào điểm thưởng!</p>
+          </div>
+
+          <button class="btn-primary" style="width: 100%; padding: 14px; font-size: 16px; margin-top: 15px;" onclick="submitCheckout()">XÁC NHẬN ĐẶT HÀNG</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4B. ORDER SUCCESS SCREEN -->
+    <section id="sec-order-success" class="page-sec hidden">
+      <div class="box-panel" style="max-width: 720px; margin: 0 auto;">
+        <h2 style="color: #16a34a; margin-bottom: 10px;">✅ Đặt Hàng Thành Công!</h2>
+        <p id="order-success-note" style="font-size: 14px; color: #555; margin-bottom: 16px;"></p>
+        <div id="order-success-details" style="border-top: 1px solid #eee; padding-top: 14px; font-size: 14px; line-height: 1.7;"></div>
+        <div style="display: flex; gap: 12px; margin-top: 20px;">
+          <button class="btn-primary" onclick="showSection('orders')">Xem Lịch Sử & Theo Dõi Đơn</button>
+          <button type="button" onclick="showSection('home')" style="padding: 9px 16px; background: #eee; border: none; border-radius: 3px; cursor: pointer; font-weight: bold;">Tiếp Tục Mua Sắm</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. ORDER HISTORY & TRACKING -->
+    <section id="sec-orders" class="page-sec hidden">
+      <h2 style="margin-bottom: 15px;">📦 Lịch Sử & Theo Dõi Trạng Thái Đơn Hàng</h2>
+      <div id="orders-container"></div>
+    </section>
+
+    <!-- 6. USER PROFILE & ADDRESS MANAGEMENT -->
+    <section id="sec-profile" class="page-sec hidden">
+      <div class="box-panel" style="max-width: 700px; margin: 0 auto;">
+        <h2 style="margin-bottom: 15px;">👤 Quản Lý Hồ Sơ Cá Nhân</h2>
+        <div id="profile-container"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <div id="qr-modal" class="modal-backdrop hidden" style="position: fixed; inset: 0; background: rgba(0,0,0,0.7); display: flex; justify-content: center; align-items: center; z-index: 9999;">
+    <div style="background: white; padding: 30px; border-radius: 8px; text-align: center; max-width: 350px; width: 100%;">
+      <h3 id="qr-title" style="margin-bottom: 10px; color: #333;">Quét mã thanh toán MoMo</h3>
+      <p style="font-size: 13px; color: #666; margin-bottom: 15px;">Sử dụng ứng dụng ví điện tử để quét mã QR bên dưới hoàn tất đơn hàng:</p>
+      <div style="background: #f9f9f9; padding: 15px; border: 1px solid #ddd; display: inline-block; border-radius: 6px; margin-bottom: 15px;">
+        <img src="https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=TechGearPC_Payment_Sandbox" alt="QR Code" style="width: 160px; height: 160px;">
+      </div>
+      <p id="qr-amount" style="font-weight: bold; color: var(--shopee-orange); font-size: 16px; margin-bottom: 15px;"></p>
+      <button class="btn-primary" style="width: 100%; padding: 10px;" onclick="confirmSandboxPayment()">XÁC NHẬN ĐÃ THANH TOÁN XONG</button>
+    </div>
+  </div>
+
+  <div id="password-modal-overlay" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 9999; justify-content: center; align-items: center;">
+    <div style="background: white; width: 400px; padding: 25px; border-radius: 8px; position: relative; box-shadow: 0 4px 12px rgba(0,0,0,0.15);">
+      <button onclick="closePasswordModal()" style="position: absolute; top: 10px; right: 15px; background: none; border: none; font-size: 18px; cursor: pointer;">✕</button>
+
+      <div id="step-verify-email">
+        <h3 style="margin-top: 0; color: #333; font-size: 18px;">Xác Thực Tài Khoản</h3>
+        <p id="verify-target-desc" style="font-size: 13px; color: #666; margin-bottom: 10px;">Nhấn gửi mã để nhận mã xác thực 6 chữ số về email đăng ký.</p>
+        <p id="verify-status-msg" style="font-size: 12px; margin-bottom: 10px;"></p>
+        <button type="button" onclick="sendVerificationCode()" style="width: 100%; background: #ee4d2d; color: white; border: none; padding: 10px; border-radius: 4px; font-weight: bold; cursor: pointer; margin-bottom: 15px;">Gửi Mã Xác Thực</button>
+
+        <div>
+          <label style="font-size: 13px; color: #555; display: block; margin-bottom: 5px;">Nhập mã xác thực:</label>
+          <input type="text" id="input-verify-code" placeholder="Nhập mã gồm 6 số..." style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px; box-sizing: border-box; margin-bottom: 10px;">
+          <button type="button" onclick="verifyCode()" style="width: 100%; background: #2ecc71; color: white; border: none; padding: 10px; border-radius: 4px; font-weight: bold; cursor: pointer;">Xác Nhận Mã</button>
+        </div>
+      </div>
+
+      <div id="step-new-password" style="display: none;">
+        <h3 style="margin-top: 0; color: #333; font-size: 18px;">Đổi Mật Khẩu Mới</h3>
+        <form onsubmit="submitNewPassword(event)" style="display: flex; flex-direction: column; gap: 12px;">
+          <div>
+            <label style="font-size: 13px; color: #555; display: block; margin-bottom: 3px;">Mật khẩu cũ (tùy chọn khi đã xác thực OTP):</label>
+            <input type="password" id="old-pass" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px; box-sizing: border-box;">
+          </div>
+          <div>
+            <label style="font-size: 13px; color: #555; display: block; margin-bottom: 3px;">Mật khẩu mới:</label>
+            <input type="password" id="new-pass" required style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px; box-sizing: border-box;">
+          </div>
+          <div>
+            <label style="font-size: 13px; color: #555; display: block; margin-bottom: 3px;">Xác nhận mật khẩu mới:</label>
+            <input type="password" id="confirm-pass" required style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px; box-sizing: border-box;">
+          </div>
+          <button type="submit" style="width: 100%; background: #ee4d2d; color: white; border: none; padding: 10px; border-radius: 4px; font-weight: bold; cursor: pointer; margin-top: 5px;">Cập Nhật Mật Khẩu</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div id="logoutModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.5); z-index:9999; align-items:center; justify-content:center;">
+    <div style="background:#fff; padding:24px; border-radius:10px; max-width:360px; width:90%; text-align:center; box-shadow:0 10px 30px rgba(0,0,0,0.2);">
+      <h3 style="margin:0 0 10px; font-size:18px; color:#222;">Xác nhận đăng xuất</h3>
+      <p style="margin:0 0 20px; font-size:14px; color:#555;">Bạn có muốn đăng xuất khỏi tài khoản hiện tại không?</p>
+      <div style="display:flex; gap:10px; justify-content:center;">
+        <button type="button" onclick="closeLogoutModal()" style="padding:8px 16px; border:1px solid #ccc; background:#f5f5f5; color:#333; border-radius:6px; cursor:pointer;">Hủy</button>
+        <button type="button" onclick="confirmLogout()" style="padding:8px 16px; border:none; background:#ee4d2d; color:#fff; border-radius:6px; cursor:pointer; font-weight:600;">Đăng xuất</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

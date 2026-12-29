@@ -1,0 +1,1213 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TechGear Admin - Hệ Thống Quản Trị</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    .admin-nav { background: #1e202c; color: white; padding: 15px 30px; display: flex; justify-content: space-between; align-items: center; }
+    .admin-menu { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
+    .admin-menu button { padding: 10px 16px; background: white; border: 1px solid #ddd; cursor: pointer; font-weight: bold; border-radius: 4px; font-size: 13px; }
+    .admin-menu button.active { background: var(--shopee-orange); color: white; border-color: var(--shopee-orange); }
+    .stat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-bottom: 25px; }
+    .stat-box { background: white; padding: 24px; border-radius: 6px; border-left: 5px solid var(--shopee-orange); box-shadow: 0 2px 6px rgba(0,0,0,0.05); }
+    .stat-box h4 { color: #757575; font-size: 13px; margin-bottom: 8px; }
+    .stat-box p { font-size: 24px; font-weight: bold; }
+
+    /* Khung Đăng Nhập Admin */
+    .admin-login-overlay { position: fixed; inset: 0; background: #1e202c; display: flex; justify-content: center; align-items: center; z-index: 9999; }
+    .admin-login-card { background: white; padding: 32px; border-radius: 8px; width: 100%; max-width: 380px; box-shadow: 0 10px 30px rgba(0,0,0,0.3); }
+    .admin-login-card h2 { text-align: center; margin-bottom: 20px; color: #1e202c; }
+    .admin-login-card input { width: 100%; padding: 11px; margin-bottom: 14px; border: 1px solid #ddd; border-radius: 4px; font-size: 14px; }
+
+    /* Media Grid & Modals */
+    .media-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(135px, 1fr)); gap: 12px; margin-top: 12px; }
+    .media-card { background: #fafafa; border: 2px solid #e8e8e8; border-radius: 4px; padding: 8px; text-align: center; position: relative; transition: 0.15s; cursor: pointer; }
+    .media-card:hover { border-color: var(--shopee-orange); transform: translateY(-2px); }
+    .media-card img { width: 100%; height: 100px; object-fit: cover; border-radius: 3px; }
+    .media-card p { font-size: 11px; color: #555; margin-top: 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .media-del-btn { position: absolute; top: 4px; right: 4px; background: rgba(255, 77, 79, 0.9); color: white; border: none; border-radius: 3px; padding: 2px 6px; font-size: 11px; cursor: pointer; }
+
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.65); display: flex; justify-content: center; align-items: center; z-index: 5000; padding: 15px; }
+    .modal-box { background: white; width: 100%; max-width: 760px; max-height: 90vh; overflow-y: auto; border-radius: 6px; padding: 25px; box-shadow: 0 10px 30px rgba(0,0,0,0.3); }
+    .img-slot-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin-top: 10px; }
+    .img-slot { border: 1px dashed #ccc; padding: 8px; border-radius: 4px; text-align: center; background: #fafafa; position: relative; }
+    .img-slot img { width: 100%; height: 95px; object-fit: cover; border-radius: 3px; }
+
+    /* Variants Builder */
+    .variants-builder { margin-top: 12px; padding: 14px; border: 1px solid #e5e7eb; border-radius: 6px; background: #fcfcfd; }
+    .vb-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+    .vb-title { font-size: 13px; font-weight: bold; color: #1f2937; }
+    .vb-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .vb-btn-add { padding: 6px 12px; background: #ee4d2d; color: #fff; border: none; border-radius: 4px; cursor: pointer; font-size: 12px; font-weight: bold; }
+    .vb-btn-del { padding: 6px 10px; background: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5; border-radius: 4px; cursor: pointer; font-size: 12px; font-weight: bold; }
+    .vb-btn-img { padding: 5px 8px; background: #f3f4f6; color: #111827; border: 1px solid #d1d5db; border-radius: 4px; cursor: pointer; font-size: 11px; font-weight: bold; }
+    .variant-row { display: grid; grid-template-columns: 1.6fr 115px 85px auto; gap: 8px; align-items: center; margin-bottom: 8px; background: #fff; padding: 8px; border: 1px solid #e5e7eb; border-radius: 4px; }
+    .variant-row input { padding: 7px 9px; border: 1px solid #d1d5db; border-radius: 4px; font-size: 13px; width: 100%; }
+    .variant-thumb { width: 34px; height: 34px; object-fit: cover; border-radius: 4px; border: 1px solid #ddd; background: #f3f4f6; }
+    @media (max-width: 640px) {
+      .variant-row { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- MÀN HÌNH ĐĂNG NHẬP ADMIN -->
+  <div id="admin-login-screen" class="admin-login-overlay">
+    <div class="admin-login-card">
+      <h2>🔐 ĐĂNG NHẬP ADMIN</h2>
+      <input type="text" id="admin-user" placeholder="Tài khoản (admin)">
+      <input type="password" id="admin-pass" placeholder="Mật khẩu (admin1234)" onkeypress="if(event.key==='Enter') loginAdmin()">
+      <button class="btn-primary" style="width: 100%; padding: 12px; font-size: 15px;" onclick="loginAdmin()">XÁC NHẬN ĐĂNG NHẬP</button>
+      <div style="text-align: center; margin-top: 15px;">
+        <a href="/" style="font-size: 13px; color: #666; text-decoration: none;">← Quay lại trang chủ</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- GIAO DIỆN QUẢN TRỊ CHÍNH -->
+  <div id="admin-dashboard-wrapper" class="hidden">
+    <header class="admin-nav">
+      <div style="font-size: 20px; font-weight: bold;">🛠️ TECHGEAR PC - ADMIN CONTROL PANEL</div>
+      <div style="display: flex; gap: 20px; align-items: center;">
+        <a href="/" style="color: #ffeb3b; text-decoration: none; font-weight: bold;">← Xem Trang Chủ</a>
+        <button onclick="logoutAdmin()" style="background: #d73211; color: white; border: none; padding: 7px 14px; border-radius: 4px; cursor: pointer; font-weight: bold;">Đăng Xuất</button>
+      </div>
+    </header>
+
+    <main class="container">
+      <div class="admin-menu">
+        <button id="btn-simple" class="active" onclick="openAdminTab('simple')">📊 Simple Dashboard</button>
+        <button id="btn-advanced" onclick="openAdminTab('advanced')">📈 Advanced Dashboard</button>
+        <button id="btn-products" onclick="openAdminTab('products')">💻 Quản Lý Sản Phẩm</button>
+        <button id="btn-orders" onclick="openAdminTab('orders')">📦 Quản Lý Đơn Hàng</button>
+        <button id="btn-reviews" onclick="openAdminTab('reviews')">💬 Quản Lý Đánh Giá</button>
+        <button id="btn-discounts" onclick="openAdminTab('discounts')">🎟️ Quản Lý Mã Giảm Giá</button>
+        <button id="btn-users" onclick="openAdminTab('users')">👥 Quản Lý Người Dùng</button>
+      </div>
+
+      <!-- 1. SIMPLE DASHBOARD -->
+      <div id="tab-simple" class="admin-panel">
+        <div class="stat-grid">
+          <div class="stat-box">
+            <h4>TỔNG SỐ NGƯỜI DÙNG</h4>
+            <p id="stat-users">0</p>
+          </div>
+          <div class="stat-box">
+            <h4>TỔNG SỐ ĐƠN HÀNG</h4>
+            <p id="stat-orders">0</p>
+          </div>
+          <div class="stat-box">
+            <h4>TỔNG DOANH THU</h4>
+            <p id="stat-revenue" style="color: var(--shopee-orange);">0 đ</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. ADVANCED DASHBOARD -->
+      <div id="tab-advanced" class="admin-panel hidden">
+        <div class="box-panel">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+            <h3>Thống Kê Doanh Thu, Lợi Nhuận & Số Lượng Bán</h3>
+            <select id="chart-timeframe" onchange="renderCharts()" style="padding: 8px; border: 1px solid #ddd;">
+              <option value="annual">Theo Năm (Annual)</option>
+              <option value="quarterly">Theo Quý (Quarterly)</option>
+              <option value="monthly">Theo Tháng (Monthly)</option>
+              <option value="weekly">Theo Tuần (Weekly)</option>
+            </select>
+          </div>
+          <div style="height: 380px;">
+            <canvas id="adminChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. PRODUCT MANAGEMENT -->
+      <div id="tab-products" class="admin-panel hidden">
+        <div class="box-panel" style="margin-bottom: 20px;">
+          <h3>➕ Thêm Linh Kiện PC Mới</h3>
+          <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-top: 10px;">
+            <input type="text" id="new-p-name" placeholder="Tên linh kiện (VD: Chuột Gaming Logitech G502)..." style="padding: 9px; border: 1px solid #ddd;">
+            <input type="text" id="new-p-brand" placeholder="Hãng (ASUS, Intel, Logitech...)" style="padding: 9px; border: 1px solid #ddd;">
+            <select id="new-p-cat" style="padding: 9px; border: 1px solid #ddd;">
+              <option value="Laptops">Laptops</option>
+              <option value="VGA">VGA (Card màn hình)</option>
+              <option value="CPU">CPU (Vi xử lý)</option>
+              <option value="RAM">RAM</option>
+              <option value="Storage">Ổ cứng (SSD)</option>
+              <option value="Monitors">Màn hình</option>
+              <option value="Peripherals">Linh kiện ngoại vi</option>
+            </select>
+            <input type="number" id="new-p-price" placeholder="Giá bán mặc định (VNĐ) - VD: 1200000" style="padding: 9px; border: 1px solid #ddd;">
+          </div>
+
+          <div style="margin-top: 10px;">
+            <textarea id="new-p-desc" rows="3" placeholder="Mô tả chi tiết sản phẩm (5 dòng)..." style="width: 100%; padding: 9px; border: 1px solid #ddd;"></textarea>
+          </div>
+
+          <!-- DANH SÁCH LOẠI SẢN PHẨM / BIẾN THỂ (THÊM MỚI) -->
+          <div class="variants-builder">
+            <div class="vb-header">
+              <span class="vb-title">📦 Danh Sách Loại Sản Phẩm / Biến Thể (Tên loại - Giá riêng - Kho - Ảnh riêng)</span>
+              <div class="vb-actions">
+                <button type="button" class="vb-btn-add" onclick="addVariantRow('add')">+ Thêm Loại</button>
+              </div>
+            </div>
+            <div id="add-variants-list"></div>
+          </div>
+
+          <!-- Chọn từ Thư Viện DB -->
+          <div style="margin-top: 12px; padding: 12px; border: 1px dashed #ccc; border-radius: 4px; background: #fafafa;">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+              <span style="font-size: 13px; font-weight: bold; color: #333;">🖼️ Hình ảnh sản phẩm:</span>
+              <button type="button" onclick="openMediaPicker('add')" style="padding: 8px 14px; background: #1e202c; color: white; border: none; border-radius: 4px; cursor: pointer; font-size: 13px; font-weight: bold;">🖼️ Thêm Ảnh Từ DB</button>
+            </div>
+            <div id="new-p-preview-row" style="display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px;"></div>
+          </div>
+
+          <button class="btn-primary" style="margin-top: 14px; padding: 11px 22px;" onclick="addProduct()">THÊM SẢN PHẨM MỚI</button>
+        </div>
+
+        <div class="box-panel">
+          <h3>Danh Sách Sản Phẩm Hiện Có (Bấm Sửa để chỉnh lại ảnh, thông tin & loại sản phẩm)</h3>
+          <table class="cart-table" style="margin-top: 10px;">
+            <thead>
+              <tr>
+                <th>Hình Ảnh</th>
+                <th>Tên Sản Phẩm</th>
+                <th>Hãng</th>
+                <th>Danh Mục</th>
+                <th>Giá / Loại</th>
+                <th>Thao Tác</th>
+              </tr>
+            </thead>
+            <tbody id="admin-products-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 4. ORDER MANAGEMENT -->
+      <div id="tab-orders" class="admin-panel hidden">
+        <div class="box-panel">
+          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 15px;">
+            <h3>Danh Sách Đơn Hàng Hệ Thống (Mới nhất lên đầu - 20 đơn/trang)</h3>
+            <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+              <select id="order-time-filter" onchange="onOrderFilterChange()" style="padding: 7px; border: 1px solid #ddd; border-radius: 4px;">
+                <option value="">Tất cả thời gian</option>
+                <option value="today">Hôm nay</option>
+                <option value="yesterday">Hôm qua</option>
+                <option value="week">Tuần này</option>
+                <option value="month">Tháng này</option>
+                <option value="range">Khoảng ngày (Từ - Đến)</option>
+              </select>
+              <div id="order-date-range-inputs" class="hidden" style="display: inline-flex; align-items: center; gap: 6px;">
+                <input type="date" id="order-start-date" onchange="loadAdminOrders(1)" style="padding: 6px; border: 1px solid #ddd; border-radius: 4px;">
+                <span>-</span>
+                <input type="date" id="order-end-date" onchange="loadAdminOrders(1)" style="padding: 6px; border: 1px solid #ddd; border-radius: 4px;">
+              </div>
+            </div>
+          </div>
+          <table class="cart-table">
+            <thead>
+              <tr>
+                <th>Mã Đơn</th>
+                <th>Khách Hàng</th>
+                <th>Ngày Đặt</th>
+                <th>Tổng Tiền</th>
+                <th>Trạng Thái</th>
+                <th>Cập Nhật</th>
+              </tr>
+            </thead>
+            <tbody id="admin-orders-tbody"></tbody>
+          </table>
+          <div id="admin-orders-pagination" class="pagination"></div>
+        </div>
+      </div>
+
+      <!-- 5. DISCOUNT MANAGEMENT -->
+      <div id="tab-discounts" class="admin-panel hidden">
+        <div class="box-panel" style="margin-bottom: 20px;">
+          <h3>🎟️ Tạo Mã Giảm Giá Mới (5 Ký Tự - Tối Đa 10 Lượt Dùng)</h3>
+          <div style="display: flex; gap: 10px; margin-top: 10px;">
+            <input type="text" id="disc-code" placeholder="Mã 5 ký tự (VD: SALE5)" maxlength="5" style="padding: 8px; text-transform: uppercase;">
+            <input type="number" id="disc-percent" placeholder="% Giảm (VD: 15)" style="padding: 8px;">
+            <input type="number" id="disc-max" placeholder="Số lượt (Max 10)" max="10" value="10" style="padding: 8px;">
+            <button class="btn-primary" onclick="createDiscount()">TẠO MÃ</button>
+          </div>
+        </div>
+        <div class="box-panel">
+          <h3>Danh Sách Mã Giảm Giá</h3>
+          <table class="cart-table" style="margin-top: 10px;">
+            <thead><tr><th>Mã</th><th>Mức Giảm</th><th>Đã Dùng / Tối Đa</th><th>Ngày Tạo</th><th>Thao Tác</th></tr></thead>
+            <tbody id="admin-discounts-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 6. USER MANAGEMENT -->
+      <div id="tab-users" class="admin-panel hidden">
+        <div class="box-panel">
+          <h3>Danh Sách Khách Hàng Hệ Thống</h3>
+          <table class="cart-table" style="margin-top: 10px;">
+            <thead><tr><th>Họ Tên</th><th>Email</th><th>Điểm Tích Lũy</th><th>Trạng Thái</th><th>Thao Tác</th></tr></thead>
+            <tbody id="admin-users-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 7. REVIEW & FEEDBACK MANAGEMENT -->
+      <div id="tab-reviews" class="admin-panel hidden">
+        <div class="box-panel">
+          <h3>💬 Quản Lý Đánh Giá & Phản Hồi Khách Hàng</h3>
+          <p style="font-size: 13px; color: #666; margin-bottom: 15px;">Theo dõi các đánh giá sao, ý kiến của khách hàng, xóa bình luận không phù hợp hoặc gửi phản hồi chính thức từ Admin.</p>
+
+          <table class="cart-table">
+            <thead>
+              <tr>
+                <th>Sản Phẩm</th>
+                <th>Khách Hàng</th>
+                <th>Đánh Giá</th>
+                <th>Nội Dung Bình Luận / Phản Hồi Admin</th>
+                <th>Thời Gian</th>
+                <th>Thao Tác</th>
+              </tr>
+            </thead>
+            <tbody id="admin-reviews-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- MODAL CHỈNH SỬA SẢN PHẨM TRỰC TIẾP -->
+  <div id="edit-product-modal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #eee; padding-bottom: 10px; margin-bottom: 15px;">
+        <h3>✏️ Chỉnh Sửa Thông Tin, Loại Sản Phẩm & Hình Ảnh</h3>
+        <button onclick="closeEditModal()" style="background: none; border: none; font-size: 20px; cursor: pointer;">✕</button>
+      </div>
+      <input type="hidden" id="edit-p-id">
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px;">
+        <div>
+          <label style="font-size: 12px; font-weight: bold;">Tên sản phẩm:</label>
+          <input type="text" id="edit-p-name" style="width: 100%; padding: 8px; border: 1px solid #ddd; margin-top: 4px;">
+        </div>
+        <div>
+          <label style="font-size: 12px; font-weight: bold;">Thương hiệu:</label>
+          <input type="text" id="edit-p-brand" style="width: 100%; padding: 8px; border: 1px solid #ddd; margin-top: 4px;">
+        </div>
+        <div>
+          <label style="font-size: 12px; font-weight: bold;">Danh mục:</label>
+          <select id="edit-p-cat" style="width: 100%; padding: 8px; border: 1px solid #ddd; margin-top: 4px;">
+            <option value="Laptops">Laptops</option>
+            <option value="VGA">VGA (Card màn hình)</option>
+            <option value="CPU">CPU (Vi xử lý)</option>
+            <option value="RAM">RAM</option>
+            <option value="Storage">Ổ cứng (SSD)</option>
+            <option value="Monitors">Màn hình</option>
+            <option value="Peripherals">Linh kiện ngoại vi</option>
+          </select>
+        </div>
+        <div>
+          <label style="font-size: 12px; font-weight: bold;">Giá bán mặc định (VNĐ):</label>
+          <input type="number" id="edit-p-price" style="width: 100%; padding: 8px; border: 1px solid #ddd; margin-top: 4px;">
+        </div>
+      </div>
+
+      <div style="margin-bottom: 12px;">
+        <label style="font-size: 12px; font-weight: bold;">Mô tả sản phẩm (5 dòng):</label>
+        <textarea id="edit-p-desc" rows="4" style="width: 100%; padding: 8px; border: 1px solid #ddd; margin-top: 4px;"></textarea>
+      </div>
+
+      <!-- DANH SÁCH LOẠI SẢN PHẨM / BIẾN THỂ (CHỈNH SỬA) -->
+      <div class="variants-builder" style="margin-bottom: 14px;">
+        <div class="vb-header">
+          <span class="vb-title">📦 Danh Sách Loại Sản Phẩm / Biến Thể (Tên loại - Giá riêng - Kho - Ảnh riêng)</span>
+          <div class="vb-actions">
+            <button type="button" class="vb-btn-add" onclick="addVariantRow('edit')">+ Thêm Loại</button>
+          </div>
+        </div>
+        <div id="edit-variants-list"></div>
+      </div>
+
+      <div>
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+          <label style="font-size: 12px; font-weight: bold;">🖼️ Danh Sách Hình Ảnh Minh Họa (Tối thiểu 3 ảnh):</label>
+          <button type="button" onclick="openMediaPicker('edit')" style="padding: 6px 12px; background: #1e202c; color: white; border: none; border-radius: 3px; cursor: pointer; font-size: 12px; font-weight: bold;">🖼️ Thêm Ảnh Từ DB</button>
+        </div>
+        <div class="img-slot-row" id="edit-img-slots"></div>
+      </div>
+
+      <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px; border-top: 1px solid #eee; padding-top: 15px;">
+        <button onclick="closeEditModal()" style="padding: 9px 18px; background: #eee; border: none; border-radius: 4px; cursor: pointer;">Hủy</button>
+        <button class="btn-primary" style="padding: 9px 22px;" onclick="saveEditedProduct()">LƯU THAY ĐỔI</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL POPUP THƯ VIỆN HÌNH ẢNH DB + NÚT UPLOAD Ở DƯỚI -->
+  <div id="media-picker-modal" class="modal-backdrop hidden" style="z-index: 6000;">
+    <div class="modal-box" style="display: flex; flex-direction: column;">
+      <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #eee; padding-bottom: 10px;">
+        <h3>🖼️ Thư Viện Hình Ảnh Trong Database</h3>
+        <button onclick="document.getElementById('media-picker-modal').classList.add('hidden')" style="background: none; border: none; font-size: 20px; cursor: pointer;">✕</button>
+      </div>
+      <p style="font-size: 12px; color: #666; margin-top: 6px;">Bấm trực tiếp vào hình ảnh bên dưới để chọn gán cho sản phẩm (hoặc gán cho loại sản phẩm đang chọn):</p>
+
+      <div id="picker-media-grid" class="media-grid" style="min-height: 220px; max-height: 360px; overflow-y: auto; padding: 4px;"></div>
+
+      <div style="margin-top: 18px; padding-top: 15px; border-top: 1px solid #eee; display: flex; justify-content: space-between; align-items: center;">
+        <label class="btn-primary" style="cursor: pointer; display: inline-flex; align-items: center; gap: 6px; padding: 10px 18px; font-size: 14px;">
+          ⬆️ Upload Hình Mới Từ Ổ Cứng
+          <input type="file" accept="image/*" multiple onchange="uploadFromPopup(event)" style="display: none;">
+        </label>
+        <button onclick="document.getElementById('media-picker-modal').classList.add('hidden')" style="padding: 9px 16px; background: #eee; border: none; border-radius: 4px; cursor: pointer; font-weight: bold;">Đóng</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL CHỈNH SỬA THÔNG TIN NGƯỜI DÙNG -->
+  <div id="edit-user-modal" class="modal-backdrop hidden" style="z-index: 6500;">
+    <div class="modal-box" style="max-width: 520px;">
+      <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #eee; padding-bottom: 10px; margin-bottom: 15px;">
+        <h3>✏️ Cập Nhật Thông Tin Người Dùng</h3>
+        <button onclick="closeEditUserModal()" style="background: none; border: none; font-size: 20px; cursor: pointer;">✕</button>
+      </div>
+      <input type="hidden" id="edit-u-id">
+      <div style="display: flex; flex-direction: column; gap: 10px;">
+        <div>
+          <label style="font-size: 12px; font-weight: bold;">Email:</label>
+          <input type="text" id="edit-u-email" disabled style="width: 100%; padding: 8px; border: 1px solid #eee; background: #f5f5f5; margin-top: 4px;">
+        </div>
+        <div>
+          <label style="font-size: 12px; font-weight: bold;">Họ và tên (*):</label>
+          <input type="text" id="edit-u-name" style="width: 100%; padding: 8px; border: 1px solid #ddd; margin-top: 4px;">
+        </div>
+        <div>
+          <label style="font-size: 12px; font-weight: bold;">Số điện thoại:</label>
+          <input type="text" id="edit-u-phone" style="width: 100%; padding: 8px; border: 1px solid #ddd; margin-top: 4px;">
+        </div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+          <div>
+            <label style="font-size: 12px; font-weight: bold;">Giới tính:</label>
+            <select id="edit-u-gender" style="width: 100%; padding: 8px; border: 1px solid #ddd; margin-top: 4px;">
+              <option value="">-- Chọn --</option>
+              <option value="Nam">Nam</option>
+              <option value="Nữ">Nữ</option>
+              <option value="Khác">Khác</option>
+            </select>
+          </div>
+          <div>
+            <label style="font-size: 12px; font-weight: bold;">Ngày sinh:</label>
+            <input type="date" id="edit-u-dob" style="width: 100%; padding: 8px; border: 1px solid #ddd; margin-top: 4px;">
+          </div>
+        </div>
+        <div>
+          <label style="font-size: 12px; font-weight: bold;">Điểm tích lũy:</label>
+          <input type="number" id="edit-u-points" min="0" style="width: 100%; padding: 8px; border: 1px solid #ddd; margin-top: 4px;">
+        </div>
+        <div>
+          <label style="font-size: 12px; font-weight: bold;">Địa chỉ giao hàng mặc định:</label>
+          <input type="text" id="edit-u-address" style="width: 100%; padding: 8px; border: 1px solid #ddd; margin-top: 4px;">
+        </div>
+      </div>
+      <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px; border-top: 1px solid #eee; padding-top: 14px;">
+        <button onclick="closeEditUserModal()" style="padding: 8px 16px; background: #eee; border: none; border-radius: 4px; cursor: pointer;">Hủy</button>
+        <button class="btn-primary" style="padding: 8px 20px;" onclick="saveEditedUser()">LƯU THÔNG TIN</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL XEM CHI TIẾT ĐƠN HÀNG -->
+  <div id="order-detail-modal" class="modal-backdrop hidden" style="z-index: 6600;">
+    <div class="modal-box" style="max-width: 640px;">
+      <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #eee; padding-bottom: 10px; margin-bottom: 14px;">
+        <h3 id="od-modal-title">📄 Chi Tiết Đơn Hàng</h3>
+        <button onclick="closeOrderDetailModal()" style="background: none; border: none; font-size: 20px; cursor: pointer;">✕</button>
+      </div>
+      <div id="od-modal-body" style="font-size: 14px; line-height: 1.7;"></div>
+      <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px; border-top: 1px solid #eee; padding-top: 14px;">
+        <button onclick="closeOrderDetailModal()" style="padding: 8px 18px; background: #eee; border: none; border-radius: 4px; cursor: pointer; font-weight: bold;">Đóng</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let chartObj = null;
+    let allProductsCache = [];
+    let newProductImages = [];
+    let editProductImages = [];
+    // pickerTargetMode: 'add' | 'edit' | 'add-variant' | 'edit-variant'
+    let pickerTargetMode = 'add';
+    let targetVariantRowEl = null;
+
+    document.addEventListener('DOMContentLoaded', () => {
+      initDefaultVariantBuilders();
+      if (sessionStorage.getItem('techgear_admin_auth') === 'true') {
+        unlockAdminUI();
+      }
+    });
+
+    function initDefaultVariantBuilders() {
+      renderVariantsList('add', []);
+      renderVariantsList('edit', []);
+    }
+
+    async function loginAdmin() {
+      const username = document.getElementById('admin-user').value.trim();
+      const password = document.getElementById('admin-pass').value.trim();
+      const res = await fetch('/api/admin/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username, password })
+      });
+      const data = await res.json();
+      if (data.success) {
+        sessionStorage.setItem('techgear_admin_auth', 'true');
+        unlockAdminUI();
+      } else alert(data.message);
+    }
+
+    function unlockAdminUI() {
+      document.getElementById('admin-login-screen').classList.add('hidden');
+      document.getElementById('admin-dashboard-wrapper').classList.remove('hidden');
+      loadAdminStats();
+    }
+
+    function logoutAdmin() {
+      sessionStorage.removeItem('techgear_admin_auth');
+      window.location.reload();
+    }
+
+    function openAdminTab(tab) {
+      document.querySelectorAll('.admin-panel').forEach(el => el.classList.add('hidden'));
+      document.querySelectorAll('.admin-menu button').forEach(btn => btn.classList.remove('active'));
+      document.getElementById(`tab-${tab}`).classList.remove('hidden');
+      document.getElementById(`btn-${tab}`).classList.add('active');
+
+      if (tab === 'simple') loadAdminStats();
+      if (tab === 'advanced') renderCharts();
+      if (tab === 'products') loadAdminProducts();
+      if (tab === 'orders') loadAdminOrders(1);
+      if (tab === 'discounts') loadAdminDiscounts();
+      if (tab === 'users') loadAdminUsers();
+      if (tab === 'reviews') loadAdminReviews();
+    }
+
+    // ==========================================
+    // QUẢN LÝ LOẠI SẢN PHẨM / BIẾN THỂ
+    // ==========================================
+    function renderVariantsList(scope, variants = []) {
+      const variantsContainer = document.getElementById(`${scope}-variants-list`);
+      variantsContainer.innerHTML = '';
+
+      const safeVariants = Array.isArray(variants) ? variants : [];
+      safeVariants.forEach(v => addVariantRow(scope, v));
+    }
+
+    function addVariantRow(scope, variant = {}) {
+      const container = document.getElementById(`${scope}-variants-list`);
+      const basePriceInput = document.getElementById(scope === 'add' ? 'new-p-price' : 'edit-p-price');
+      const fallbackPrice = Number(basePriceInput?.value || 0);
+      const fallbackImg = (scope === 'add' ? newProductImages[0] : editProductImages[0]) || '';
+
+      const vName = variant.name || '';
+      const vPrice = variant.price !== undefined ? variant.price : fallbackPrice;
+      const vStock = variant.stock !== undefined ? variant.stock : 15;
+      const vImage = variant.image || fallbackImg;
+
+      const row = document.createElement('div');
+      row.className = 'variant-row';
+      row.dataset.image = vImage;
+      row.innerHTML = `
+        <input type="text" class="var-name" placeholder="Tên loại (VD: FW 240 - ĐEN hoặc 32GB Bus 6000)" value="${escapeAttr(vName)}">
+        <input type="number" class="var-price" placeholder="Giá loại (đ)" value="${Number(vPrice) || 0}">
+        <input type="number" class="var-stock" placeholder="Kho" min="0" value="${Number(vStock) ?? 0}">
+        <div style="display: flex; align-items: center; gap: 6px;">
+          <img class="variant-thumb" src="${vImage || ''}" alt="Ảnh loại" style="${vImage ? '' : 'display:none;'}">
+          <button type="button" class="vb-btn-img" onclick="pickVariantImage('${scope}', this.closest('.variant-row'))">🖼️ Ảnh</button>
+          <button type="button" class="vb-btn-del" onclick="this.closest('.variant-row').remove()">✕</button>
+        </div>
+      `;
+      container.appendChild(row);
+    }
+
+    function collectVariants(scope) {
+      const rows = Array.from(document.querySelectorAll(`#${scope}-variants-list .variant-row`));
+      return rows
+        .map(row => {
+          const name = row.querySelector('.var-name')?.value.trim() || '';
+          const price = Number(row.querySelector('.var-price')?.value || 0);
+          const stock = Math.max(0, Math.floor(Number(row.querySelector('.var-stock')?.value || 0)));
+          const image = row.dataset.image || '';
+          return { name, price, stock, image };
+        })
+        .filter(v => v.name);
+    }
+
+    function pickVariantImage(scope, rowEl) {
+      targetVariantRowEl = rowEl;
+      pickerTargetMode = scope === 'add' ? 'add-variant' : 'edit-variant';
+      document.getElementById('media-picker-modal').classList.remove('hidden');
+      refreshPopupMediaGrid();
+    }
+
+    function escapeAttr(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/"/g, '&quot;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+
+    // ==========================================
+    // POPUP THƯ VIỆN HÌNH ẢNH DB & UPLOAD TỪ POPUP
+    // ==========================================
+    function readFileAsBase64(file) {
+      return new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = (e) => resolve(e.target.result);
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function openMediaPicker(mode) {
+      pickerTargetMode = mode;
+      targetVariantRowEl = null;
+      document.getElementById('media-picker-modal').classList.remove('hidden');
+      await refreshPopupMediaGrid();
+    }
+
+    async function refreshPopupMediaGrid() {
+      const res = await fetch('/api/admin/media');
+      const data = await res.json();
+      const grid = document.getElementById('picker-media-grid');
+      if (!data.media || data.media.length === 0) {
+        grid.innerHTML = `<p style="grid-column: 1/-1; color: #777; text-align: center; padding: 40px 10px;">Thư viện DB chưa có hình ảnh nào. Hãy bấm nút <strong>"Upload Hình Mới Từ Ổ Cứng"</strong> ở bên dưới!</p>`;
+        return;
+      }
+      grid.innerHTML = data.media.map(m => `
+        <div class="media-card" onclick="selectMediaForProduct('${m.dataUrl}')">
+          <button class="media-del-btn" title="Xóa ảnh" onclick="event.stopPropagation(); deleteMediaFromPopup('${m._id}')">✕</button>
+          <img src="${m.dataUrl}" alt="${m.fileName}">
+          <p title="${m.fileName}">${m.fileName}</p>
+        </div>
+      `).join('');
+    }
+
+    async function uploadFromPopup(event) {
+      const files = Array.from(event.target.files);
+      if (!files.length) return;
+
+      for (const file of files) {
+        const dataUrl = await readFileAsBase64(file);
+        await fetch('/api/admin/media', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ fileName: file.name, dataUrl })
+        });
+      }
+      event.target.value = '';
+      await refreshPopupMediaGrid();
+    }
+
+    async function deleteMediaFromPopup(id) {
+      if (!confirm('Xóa hình ảnh này khỏi Database?')) return;
+      await fetch(`/api/admin/media/${id}`, { method: 'DELETE' });
+      await refreshPopupMediaGrid();
+    }
+
+    function selectMediaForProduct(dataUrl) {
+      if ((pickerTargetMode === 'add-variant' || pickerTargetMode === 'edit-variant') && targetVariantRowEl) {
+        targetVariantRowEl.dataset.image = dataUrl;
+        const thumb = targetVariantRowEl.querySelector('.variant-thumb');
+        if (thumb) {
+          thumb.src = dataUrl;
+          thumb.style.display = 'inline-block';
+        }
+      } else if (pickerTargetMode === 'add') {
+        newProductImages.push(dataUrl);
+        renderNewProductPreviews();
+      } else if (pickerTargetMode === 'edit') {
+        editProductImages.push(dataUrl);
+        renderEditImgSlots();
+      }
+      targetVariantRowEl = null;
+      document.getElementById('media-picker-modal').classList.add('hidden');
+    }
+
+    // ==========================================
+    // QUẢN LÝ SẢN PHẨM (THÊM & CHỈNH SỬA)
+    // ==========================================
+    function renderNewProductPreviews() {
+      const row = document.getElementById('new-p-preview-row');
+      if (newProductImages.length === 0) {
+        row.innerHTML = `<span style="font-size: 12px; color: #888;">Chưa chọn ảnh nào (Sẽ dùng ảnh mặc định nếu bỏ trống).</span>`;
+        return;
+      }
+      row.innerHTML = newProductImages.map((src, idx) => `
+        <div style="position: relative;">
+          <img src="${src}" style="width: 85px; height: 85px; object-fit: cover; border-radius: 4px; border: 1px solid #ddd;">
+          <span style="position: absolute; top: 2px; left: 2px; background: rgba(0,0,0,0.65); color: white; font-size: 10px; padding: 1px 5px; border-radius: 2px;">Ảnh ${idx + 1}</span>
+          <button type="button" onclick="removeNewProductImg(${idx})" style="position: absolute; top: 2px; right: 2px; background: red; color: white; border: none; font-size: 10px; padding: 1px 4px; cursor: pointer;">✕</button>
+        </div>
+      `).join('');
+    }
+
+    function removeNewProductImg(idx) {
+      newProductImages.splice(idx, 1);
+      renderNewProductPreviews();
+    }
+
+    async function addProduct() {
+      const name = document.getElementById('new-p-name').value.trim();
+      const brand = document.getElementById('new-p-brand').value.trim();
+      const category = document.getElementById('new-p-cat').value;
+      const priceInput = document.getElementById('new-p-price').value;
+      const shortDesc = document.getElementById('new-p-desc').value.trim();
+      const variants = collectVariants('add');
+      const resolvedPrice = Number(priceInput) > 0 ? Number(priceInput) : Number(variants[0]?.price || 0);
+
+      if (!name || (!resolvedPrice && variants.length === 0)) {
+        return alert('Vui lòng nhập Tên linh kiện và Giá bán (hoặc giá của loại sản phẩm)!');
+      }
+
+      const res = await fetch('/api/admin/products', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name,
+          brand,
+          category,
+          price: resolvedPrice,
+          shortDesc,
+          images: newProductImages,
+          variants
+        })
+      });
+      const data = await res.json();
+      if (!data.success) {
+        return alert(data.message || 'Thêm sản phẩm thất bại!');
+      }
+
+      alert('Thêm sản phẩm thành công!');
+      document.getElementById('new-p-name').value = '';
+      document.getElementById('new-p-brand').value = '';
+      document.getElementById('new-p-price').value = '';
+      document.getElementById('new-p-desc').value = '';
+      newProductImages = [];
+      renderNewProductPreviews();
+      renderVariantsList('add', []);
+      loadAdminProducts();
+    }
+
+    async function loadAdminProducts() {
+      const res = await fetch('/api/products?limit=100');
+      const data = await res.json();
+      allProductsCache = data.products || [];
+      renderNewProductPreviews();
+      document.getElementById('admin-products-tbody').innerHTML = allProductsCache.map(p => {
+        const vCount = Array.isArray(p.variants) ? p.variants.length : 0;
+        return `
+          <tr>
+            <td><img src="${p.images[0]}" style="width: 48px; height: 48px; object-fit: cover; border-radius: 4px; border: 1px solid #eee;"></td>
+            <td><strong>${p.name}</strong></td>
+            <td>${p.brand}</td>
+            <td>${p.category}</td>
+            <td>
+              <div style="color: var(--shopee-orange); font-weight: bold;">${Number(p.price || 0).toLocaleString('vi-VN')} đ</div>
+              <div style="font-size: 11px; color: #666;">${vCount} loại sản phẩm</div>
+            </td>
+            <td>
+              <button onclick="openEditModal('${p._id}')" style="background: #1890ff; color: white; border: none; padding: 5px 10px; border-radius: 3px; cursor: pointer; font-weight: bold; margin-right: 6px;">✏️ Sửa</button>
+              <button onclick="deleteProduct('${p._id}')" style="background: #ff4d4f; color: white; border: none; padding: 5px 10px; border-radius: 3px; cursor: pointer; font-weight: bold;">Xóa</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function openEditModal(id) {
+      const prod = allProductsCache.find(p => p._id === id);
+      if (!prod) return;
+
+      document.getElementById('edit-p-id').value = prod._id;
+      document.getElementById('edit-p-name').value = prod.name;
+      document.getElementById('edit-p-brand').value = prod.brand;
+      document.getElementById('edit-p-cat').value = prod.category;
+      document.getElementById('edit-p-price').value = prod.price;
+      document.getElementById('edit-p-desc').value = prod.shortDesc || '';
+
+      editProductImages = [...(prod.images || [])];
+      renderEditImgSlots();
+      renderVariantsList('edit', prod.variants || []);
+      document.getElementById('edit-product-modal').classList.remove('hidden');
+    }
+
+    function renderEditImgSlots() {
+      const container = document.getElementById('edit-img-slots');
+      if (!editProductImages.length) {
+        container.innerHTML = `<span style="grid-column: 1/-1; font-size: 12px; color: #888; padding: 8px 0;">Chưa có hình ảnh nào. Hãy bấm "Thêm Ảnh Từ DB".</span>`;
+        return;
+      }
+      container.innerHTML = editProductImages.map((src, idx) => `
+        <div class="img-slot">
+          <button type="button" onclick="removeEditProductImg(${idx})" title="Xóa ảnh này" style="position: absolute; top: 4px; right: 4px; background: #ff4d4f; color: white; border: none; border-radius: 3px; font-size: 11px; padding: 1px 6px; cursor: pointer;">✕</button>
+          <img src="${src}">
+          <span style="font-size: 11px; color: #555; font-weight: bold;">Ảnh minh họa ${idx + 1}</span>
+        </div>
+      `).join('');
+    }
+
+    function removeEditProductImg(idx) {
+      editProductImages.splice(idx, 1);
+      renderEditImgSlots();
+    }
+
+    function closeEditModal() {
+      document.getElementById('edit-product-modal').classList.add('hidden');
+    }
+
+    async function saveEditedProduct() {
+      const id = document.getElementById('edit-p-id').value;
+      const name = document.getElementById('edit-p-name').value.trim();
+      const brand = document.getElementById('edit-p-brand').value.trim();
+      const category = document.getElementById('edit-p-cat').value;
+      const price = document.getElementById('edit-p-price').value;
+      const shortDesc = document.getElementById('edit-p-desc').value.trim();
+      const variants = collectVariants('edit');
+
+      const res = await fetch(`/api/admin/products/${id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name,
+          brand,
+          category,
+          price,
+          shortDesc,
+          images: editProductImages,
+          variants
+        })
+      });
+      const data = await res.json();
+      if (data.success) {
+        alert(data.message);
+        closeEditModal();
+        loadAdminProducts();
+      } else {
+        alert(data.message || 'Cập nhật thất bại!');
+      }
+    }
+
+    async function deleteProduct(id) {
+      if (!confirm('Bạn có chắc chắn muốn xóa sản phẩm này?')) return;
+      await fetch(`/api/admin/products/${id}`, { method: 'DELETE' });
+      loadAdminProducts();
+    }
+
+    // ==========================================
+    // CÁC TAB QUẢN TRỊ KHÁC (STATS, ORDERS, DISCOUNTS, USERS, REVIEWS)
+    // ==========================================
+    async function loadAdminStats() {
+      const res = await fetch('/api/admin/stats');
+      const data = await res.json();
+      if (data.success) {
+        document.getElementById('stat-users').innerText = data.totalUsers;
+        document.getElementById('stat-orders').innerText = data.totalOrders;
+        document.getElementById('stat-revenue').innerText = data.totalRevenue.toLocaleString('vi-VN') + ' đ';
+      }
+    }
+
+    async function renderCharts() {
+      const tf = document.getElementById('chart-timeframe').value;
+      const res = await fetch(`/api/admin/analytics?timeframe=${encodeURIComponent(tf)}`);
+      const data = await res.json();
+      const series = (data.success && Array.isArray(data.series)) ? data.series : [];
+
+      const labels = series.map(s => s.label);
+      const revenues = series.map(s => Number(s.revenue || 0));
+      const profits = series.map(s => Number(s.profit || 0));
+      const itemsSold = series.map(s => Number(s.itemsCount || 0));
+
+      const ctx = document.getElementById('adminChart').getContext('2d');
+      if (chartObj) chartObj.destroy();
+
+      chartObj = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [
+            {
+              label: 'Doanh Thu (VNĐ)',
+              data: revenues,
+              backgroundColor: '#ee4d2d',
+              yAxisID: 'yMoney'
+            },
+            {
+              label: 'Lợi Nhuận (VNĐ)',
+              data: profits,
+              backgroundColor: '#28a745',
+              yAxisID: 'yMoney'
+            },
+            {
+              label: 'Số Lượng Bán (SP)',
+              data: itemsSold,
+              backgroundColor: '#1890ff',
+              yAxisID: 'yItems'
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            yMoney: {
+              type: 'linear',
+              position: 'left',
+              beginAtZero: true
+            },
+            yItems: {
+              type: 'linear',
+              position: 'right',
+              beginAtZero: true,
+              grid: { drawOnChartArea: false }
+            }
+          }
+        }
+      });
+    }
+
+    let adminOrdersCache = [];
+
+    function onOrderFilterChange() {
+      const filter = document.getElementById('order-time-filter').value;
+      const rangeBox = document.getElementById('order-date-range-inputs');
+      if (rangeBox) {
+        rangeBox.classList.toggle('hidden', filter !== 'range');
+      }
+      loadAdminOrders(1);
+    }
+
+    async function loadAdminOrders(page = 1) {
+      const filter = document.getElementById('order-time-filter').value;
+      const startDate = document.getElementById('order-start-date')?.value || '';
+      const endDate = document.getElementById('order-end-date')?.value || '';
+
+      const params = new URLSearchParams({ page, limit: 20 });
+      if (filter) params.set('filter', filter);
+      if (filter === 'range') {
+        if (startDate) params.set('startDate', startDate);
+        if (endDate) params.set('endDate', endDate);
+      }
+
+      const res = await fetch(`/api/admin/orders?${params.toString()}`);
+      const data = await res.json();
+      adminOrdersCache = data.orders || [];
+      const tbody = document.getElementById('admin-orders-tbody');
+
+      if (!adminOrdersCache.length) {
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align: center; color: #777; padding: 24px;">Không có đơn hàng nào trong khoảng thời gian này.</td></tr>`;
+        document.getElementById('admin-orders-pagination').innerHTML = '';
+        return;
+      }
+
+      tbody.innerHTML = adminOrdersCache.map(o => `
+        <tr>
+          <td><strong>${o.orderId}</strong></td>
+          <td>${o.customerName} (${o.customerEmail})</td>
+          <td>${new Date(o.createdAt).toLocaleString('vi-VN')}</td>
+          <td style="color:#ee4d2d; font-weight:bold;">${Number(o.totalAmount || 0).toLocaleString('vi-VN')} đ</td>
+          <td><strong>${o.status}</strong></td>
+          <td style="white-space:nowrap;">
+            <button onclick="openOrderDetailModal('${o._id}')" style="background:#1890ff;color:white;border:none;padding:5px 9px;border-radius:3px;cursor:pointer;font-weight:bold;margin-right:6px;">🔍 Chi tiết</button>
+            <select onchange="updateOrderStatus('${o._id}', this.value)" style="padding:5px;">
+              <option value="Pending" ${o.status==='Pending'?'selected':''}>Pending</option>
+              <option value="Confirmed" ${o.status==='Confirmed'?'selected':''}>Confirmed</option>
+              ${(o.status === 'Shipping' || o.status === 'Delivered') ? `<option value="${o.status}" selected>${o.status}</option>` : ''}
+            </select>
+          </td>
+        </tr>
+      `).join('');
+
+      let pagHtml = '';
+      for (let i = 1; i <= data.totalPages; i++) {
+        pagHtml += `<button class="${i===data.currentPage?'active':''}" onclick="loadAdminOrders(${i})">${i}</button>`;
+      }
+      document.getElementById('admin-orders-pagination').innerHTML = pagHtml;
+    }
+
+    function openOrderDetailModal(orderId) {
+      const order = adminOrdersCache.find(o => o._id === orderId);
+      if (!order) return;
+
+      const itemsHtml = (order.items || []).map(item => `
+        <tr>
+          <td style="padding:8px;border-bottom:1px solid #eee;"><strong>${item.name}</strong></td>
+          <td style="padding:8px;border-bottom:1px solid #eee;">${item.variantName || 'Tiêu chuẩn'}</td>
+          <td style="padding:8px;border-bottom:1px solid #eee;text-align:center;">${item.quantity}</td>
+          <td style="padding:8px;border-bottom:1px solid #eee;text-align:right;">${Number((item.price || 0) * (item.quantity || 1)).toLocaleString('vi-VN')} đ</td>
+        </tr>
+      `).join('');
+
+      const discountText = order.discountCode
+        ? `${order.discountCode} (-${Number(order.discountAmount || 0).toLocaleString('vi-VN')} đ)`
+        : (Number(order.discountAmount || 0) > 0 ? `Giảm/Điểm (-${Number(order.discountAmount).toLocaleString('vi-VN')} đ)` : 'Không áp dụng');
+
+      document.getElementById('od-modal-title').innerText = `📄 Chi Tiết Đơn Hàng - ${order.orderId}`;
+      document.getElementById('od-modal-body').innerHTML = `
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px 16px;background:#fafafa;padding:12px;border-radius:6px;border:1px solid #eee;margin-bottom:14px;">
+          <div><strong>Mã đơn:</strong> ${order.orderId}</div>
+          <div><strong>Thời điểm mua:</strong> ${new Date(order.createdAt).toLocaleString('vi-VN')}</div>
+          <div><strong>Người mua:</strong> ${order.customerName}</div>
+          <div><strong>Email:</strong> ${order.customerEmail}</div>
+          <div style="grid-column:1/-1;"><strong>Địa chỉ giao hàng:</strong> ${order.shippingAddress || 'Chưa có'}</div>
+          <div><strong>Thanh toán:</strong> ${order.paymentMethod || 'COD'}</div>
+          <div><strong>Mã giảm giá:</strong> ${discountText}</div>
+          <div style="grid-column:1/-1;display:flex;align-items:center;gap:10px;margin-top:4px;">
+            <strong>Trạng thái đơn:</strong>
+            <select onchange="updateOrderStatus('${order._id}', this.value, true)" style="padding:5px 8px;">
+              <option value="Pending" ${order.status==='Pending'?'selected':''}>Pending</option>
+              <option value="Confirmed" ${order.status==='Confirmed'?'selected':''}>Confirmed</option>
+              ${(order.status === 'Shipping' || order.status === 'Delivered') ? `<option value="${order.status}" selected>${order.status}</option>` : ''}
+            </select>
+          </div>
+        </div>
+
+        <h4 style="margin-bottom:8px;">🛒 Danh sách sản phẩm trong đơn</h4>
+        <table class="cart-table" style="margin-bottom:14px;">
+          <thead>
+            <tr>
+              <th>Sản phẩm</th>
+              <th>Biến thể</th>
+              <th style="text-align:center;">SL</th>
+              <th style="text-align:right;">Thành tiền</th>
+            </tr>
+          </thead>
+          <tbody>${itemsHtml || '<tr><td colspan="4">Không có dữ liệu sản phẩm</td></tr>'}</tbody>
+        </table>
+
+        <div style="text-align:right;line-height:1.8;">
+          <div>Tạm tính: <strong>${Number(order.subtotal || 0).toLocaleString('vi-VN')} đ</strong></div>
+          <div>Giảm giá / Điểm: <strong style="color:green;">-${Number(order.discountAmount || 0).toLocaleString('vi-VN')} đ</strong></div>
+          <div>VAT (10%): <strong>${Number(order.tax || 0).toLocaleString('vi-VN')} đ</strong></div>
+          <div>Phí vận chuyển: <strong>${Number(order.shippingFee || 0).toLocaleString('vi-VN')} đ</strong></div>
+          <div style="font-size:17px;color:var(--shopee-orange);margin-top:4px;"><strong>Tổng tiền: ${Number(order.totalAmount || 0).toLocaleString('vi-VN')} đ</strong></div>
+        </div>
+      `;
+
+      document.getElementById('order-detail-modal').classList.remove('hidden');
+    }
+
+    function closeOrderDetailModal() {
+      document.getElementById('order-detail-modal').classList.add('hidden');
+    }
+
+    async function updateOrderStatus(id, status, refreshModal = false) {
+      await fetch(`/api/admin/orders/${id}/status`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status })
+      });
+      const cached = adminOrdersCache.find(o => o._id === id);
+      if (cached) cached.status = status;
+      alert('Đã cập nhật trạng thái đơn hàng!');
+      const activePagBtn = document.querySelector('#admin-orders-pagination button.active');
+      const currentPage = Number(activePagBtn?.textContent || 1);
+      await loadAdminOrders(currentPage);
+      if (refreshModal) {
+        openOrderDetailModal(id);
+      }
+    }
+
+    async function loadAdminDiscounts() {
+      const res = await fetch('/api/admin/discounts');
+      const data = await res.json();
+      document.getElementById('admin-discounts-tbody').innerHTML = (data.discounts || []).map(d => `
+        <tr>
+          <td><strong>${d.code}</strong></td>
+          <td>${d.discountPercent}%</td>
+          <td>${d.usedCount} / ${d.maxUses} lượt</td>
+          <td>${new Date(d.createdAt).toLocaleDateString('vi-VN')}</td>
+          <td>
+            <button onclick="deleteDiscount('${d._id}', '${d.code}')" style="background: #ff4d4f; color: white; border: none; padding: 5px 10px; border-radius: 3px; cursor: pointer; font-weight: bold;">Xóa</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    async function deleteDiscount(id, code) {
+      if (!confirm(`Bạn có chắc chắn muốn xóa mã giảm giá "${code}" không?`)) return;
+      const res = await fetch(`/api/admin/discounts/${id}`, { method: 'DELETE' });
+      const data = await res.json();
+      if (data.success) {
+        alert(data.message);
+        loadAdminDiscounts();
+      } else {
+        alert(data.message || 'Xóa mã giảm giá thất bại!');
+      }
+    }
+
+    async function createDiscount() {
+      const code = document.getElementById('disc-code').value.trim();
+      const discountPercent = document.getElementById('disc-percent').value;
+      const maxUses = document.getElementById('disc-max').value;
+      const res = await fetch('/api/admin/discounts', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ code, discountPercent, maxUses })
+      });
+      const data = await res.json();
+      if (data.success) {
+        alert('Tạo mã giảm giá thành công!');
+        loadAdminDiscounts();
+      } else alert(data.message);
+    }
+
+    let allUsersCache = [];
+
+    async function loadAdminUsers() {
+      const res = await fetch('/api/admin/users');
+      const data = await res.json();
+      allUsersCache = data.users || [];
+      document.getElementById('admin-users-tbody').innerHTML = allUsersCache.map(u => {
+        const defAddr = Array.isArray(u.addresses) && u.addresses.length > 0
+          ? (u.addresses.find(a => a.isDefault) || u.addresses[0]).address
+          : '';
+        return `
+          <tr>
+            <td>
+              <div><strong>${u.fullName}</strong></div>
+              ${u.phone ? `<div style="font-size:12px;color:#666;">📞 ${u.phone}</div>` : ''}
+              ${defAddr ? `<div style="font-size:12px;color:#666;">📍 ${defAddr}</div>` : ''}
+            </td>
+            <td>${u.email}</td>
+            <td>${u.loyaltyPoints || 0} điểm</td>
+            <td>${u.isBanned ? '<span style="color:red;font-weight:bold;">Bị khóa</span>' : '<span style="color:green;font-weight:bold;">Hoạt động</span>'}</td>
+            <td style="white-space:nowrap;">
+              <button onclick="openEditUserModal('${u._id}')" style="background:#1890ff;color:white;border:none;padding:5px 9px;border-radius:3px;cursor:pointer;font-weight:bold;margin-right:6px;">✏️ Sửa</button>
+              <button onclick="toggleBan('${u._id}')" style="padding:5px 9px;cursor:pointer;border:1px solid #ccc;border-radius:3px;background:#fff;">${u.isBanned ? 'Mở khóa' : 'Khóa'}</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function openEditUserModal(id) {
+      const user = allUsersCache.find(u => u._id === id);
+      if (!user) return;
+      const defAddrObj = Array.isArray(user.addresses) && user.addresses.length > 0
+        ? (user.addresses.find(a => a.isDefault) || user.addresses[0])
+        : null;
+
+      document.getElementById('edit-u-id').value = user._id;
+      document.getElementById('edit-u-email').value = user.email || '';
+      document.getElementById('edit-u-name').value = user.fullName || '';
+      document.getElementById('edit-u-phone').value = user.phone || '';
+      document.getElementById('edit-u-gender').value = user.gender || '';
+      document.getElementById('edit-u-dob').value = user.dob || '';
+      document.getElementById('edit-u-points').value = Number(user.loyaltyPoints || 0);
+      document.getElementById('edit-u-address').value = defAddrObj ? (defAddrObj.address || '') : '';
+      document.getElementById('edit-user-modal').classList.remove('hidden');
+    }
+
+    function closeEditUserModal() {
+      document.getElementById('edit-user-modal').classList.add('hidden');
+    }
+
+    async function saveEditedUser() {
+      const id = document.getElementById('edit-u-id').value;
+      const fullName = document.getElementById('edit-u-name').value.trim();
+      const phone = document.getElementById('edit-u-phone').value.trim();
+      const gender = document.getElementById('edit-u-gender').value;
+      const dob = document.getElementById('edit-u-dob').value;
+      const loyaltyPoints = document.getElementById('edit-u-points').value;
+      const defaultAddress = document.getElementById('edit-u-address').value.trim();
+
+      if (!fullName) return alert('Vui lòng nhập Họ và tên!');
+
+      const res = await fetch(`/api/admin/users/${id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ fullName, phone, gender, dob, loyaltyPoints, defaultAddress })
+      });
+      const data = await res.json();
+      if (data.success) {
+        alert(data.message || 'Đã cập nhật thông tin người dùng!');
+        closeEditUserModal();
+        loadAdminUsers();
+      } else {
+        alert(data.message || 'Cập nhật thất bại!');
+      }
+    }
+
+    async function toggleBan(id) {
+      await fetch(`/api/admin/users/${id}/ban`, { method: 'PUT' });
+      loadAdminUsers();
+    }
+
+    async function loadAdminReviews() {
+      const res = await fetch('/api/admin/reviews');
+      const data = await res.json();
+      const tbody = document.getElementById('admin-reviews-tbody');
+
+      if (!data.reviews || data.reviews.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align: center; color: #777; padding: 25px;">Chưa có đánh giá nào từ khách hàng.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = data.reviews.map(r => `
+        <tr>
+          <td>
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <img src="${r.productImage}" style="width: 40px; height: 40px; object-fit: cover; border-radius: 4px; border: 1px solid #eee;">
+              <span style="font-size: 13px; font-weight: bold; max-width: 140px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="${r.productName}">${r.productName}</span>
+            </div>
+          </td>
+          <td><strong>${r.user}</strong></td>
+          <td style="color: #f39c12; font-weight: bold;">${'★'.repeat(r.rating)}${'☆'.repeat(5 - r.rating)} (${r.rating}/5)</td>
+          <td>
+            <div style="font-size: 13px; color: #333;">${r.comment}</div>
+            ${r.adminReply ? `<div style="margin-top: 6px; background: #f0f8ff; padding: 6px 10px; border-left: 3px solid #1890ff; font-size: 12px; border-radius: 2px;"><strong>TechGear Admin phản hồi:</strong> ${r.adminReply}</div>` : ''}
+          </td>
+          <td style="font-size: 12px; color: #666;">${new Date(r.createdAt).toLocaleString('vi-VN')}</td>
+          <td>
+            <div style="display: flex; gap: 5px; flex-direction: column;">
+              <button onclick="replyReview('${r.productId}', '${r.reviewId}', \`${r.adminReply || ''}\`)" style="background: #1890ff; color: white; border: none; padding: 4px 8px; border-radius: 3px; cursor: pointer; font-size: 11px; font-weight: bold;">💬 Phản hồi</button>
+              <button onclick="deleteReview('${r.productId}', '${r.reviewId}')" style="background: #ff4d4f; color: white; border: none; padding: 4px 8px; border-radius: 3px; cursor: pointer; font-size: 11px; font-weight: bold;">🗑️ Xóa</button>
+            </div>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    async function deleteReview(productId, reviewId) {
+      if (!confirm('Bạn có chắc chắn muốn xóa đánh giá này của khách hàng?')) return;
+      const res = await fetch(`/api/admin/reviews/${productId}/${reviewId}`, { method: 'DELETE' });
+      const data = await res.json();
+      if (data.success) {
+        alert(data.message);
+        loadAdminReviews();
+      }
+    }
+
+    async function replyReview(productId, reviewId, currentReply) {
+      const replyText = prompt('Nhập nội dung phản hồi chính thức từ TechGear Admin:', currentReply);
+      if (replyText === null) return;
+
+      const res = await fetch(`/api/admin/reviews/${productId}/${reviewId}/reply`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ adminReply: replyText.trim() })
+      });
+      const data = await res.json();
+      if (data.success) {
+        alert(data.message);
+        loadAdminReviews();
+      }
+    }
+  </script>
+</body>
+</html>

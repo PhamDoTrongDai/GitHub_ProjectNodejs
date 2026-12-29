@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Đăng Nhập & Đăng Ký - TechGear PC</title>
+  <link rel="stylesheet" href="styles.css">
+  <!-- Nạp SDK chính thức của Google -->
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <style>
+    .auth-wrapper {
+      flex: 1;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 40px 15px;
+      background: linear-gradient(135deg, #ee4d2d, #ff7337);
+    }
+    .auth-card {
+      background: white;
+      width: 100%;
+      max-width: 440px;
+      border-radius: 6px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+      overflow: hidden;
+    }
+    .auth-tabs { display: flex; border-bottom: 1px solid #eee; }
+    .auth-tab {
+      flex: 1; padding: 15px; text-align: center; font-weight: bold;
+      cursor: pointer; background: #fafafa; color: #666; border: none; font-size: 15px;
+    }
+    .auth-tab.active {
+      background: white; color: var(--shopee-orange); border-bottom: 3px solid var(--shopee-orange);
+    }
+    .auth-body { padding: 28px; }
+    .form-group { margin-bottom: 14px; }
+    .form-group label { display: block; font-size: 13px; margin-bottom: 5px; font-weight: 600; }
+    .form-group input {
+      width: 100%; padding: 10px 12px; border: 1px solid #ddd; border-radius: 4px; font-size: 14px;
+    }
+    .social-row { display: flex; flex-direction: column; gap: 10px; margin-top: 15px; align-items: center; }
+    .fb-btn {
+      width: 100%; max-width: 320px; height: 40px; background: #1877f2; color: white;
+      border: none; border-radius: 4px; font-weight: bold; cursor: pointer; font-size: 14px;
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+    }
+    .fb-btn:hover { background: #166fe5; }
+  </style>
+</head>
+<body>
+
+  <header class="navbar">
+    <div class="navbar-main">
+      <div class="logo" onclick="window.location.href='/'">💻 TechGear PC</div>
+      <a href="/" class="nav-btn">← Quay lại Trang Chủ</a>
+    </div>
+  </header>
+
+  <div class="auth-wrapper">
+    <div class="auth-card">
+      <div class="auth-tabs">
+        <button id="tab-login" class="auth-tab active" onclick="switchTab('login')">ĐĂNG NHẬP</button>
+        <button id="tab-register" class="auth-tab" onclick="switchTab('register')">ĐĂNG KÝ</button>
+      </div>
+
+      <div class="auth-body">
+        <!-- FORM ĐĂNG NHẬP -->
+        <div id="panel-login">
+          <div class="form-group">
+            <label>Email đăng nhập:</label>
+            <input type="email" id="login-email" placeholder="Nhập email của bạn">
+          </div>
+          <div class="form-group">
+            <label>Mật khẩu:</label>
+            <input type="password" id="login-password" placeholder="Nhập mật khẩu">
+          </div>
+          <button class="btn-primary" style="width: 100%; padding: 12px; font-size: 15px;" onclick="submitLogin()">ĐĂNG NHẬP</button>
+
+          <div style="text-align: right; margin-top: 10px;">
+            <a href="#" onclick="recoverPassword(event)" style="font-size: 13px; color: #0055aa;">Quên mật khẩu?</a>
+          </div>
+
+          <div style="text-align: center; margin: 18px 0; color: #999; font-size: 13px;">HOẶC ĐĂNG NHẬP BẰNG TÀI KHOẢN THẬT</div>
+          
+          <div class="social-row">
+            <div id="g_id_onload"
+                 data-client_id="920601241814-0vtta64lc9sinlbnm53qs8n8qbl7q414.apps.googleusercontent.com"
+                 data-context="signin"
+                 data-ux_mode="popup"
+                 data-callback="handleGoogleCredentialResponse"
+                 data-auto_prompt="false">
+            </div>
+            <div class="g_id_signin"
+                 data-type="standard"
+                 data-shape="rectangular"
+                 data-theme="outline"
+                 data-text="signin_with"
+                 data-size="large"
+                 data-width="320"
+                 data-logo_alignment="left">
+            </div>
+
+            <button type="button" class="fb-btn" onclick="loginWithRealFacebook()">
+              <span>f</span> Tiếp tục với Facebook
+            </button>
+          </div>
+        </div>
+
+        <!-- FORM ĐĂNG KÝ -->
+        <div id="panel-register" class="hidden">
+          <div class="form-group">
+            <label>Email (*):</label>
+            <input type="email" id="reg-email" placeholder="example@gmail.com">
+          </div>
+          <div class="form-group">
+            <label>Họ và tên (*):</label>
+            <input type="text" id="reg-name" placeholder="Nguyễn Văn A">
+          </div>
+          <div class="form-group">
+            <label>Địa chỉ giao hàng mặc định (*):</label>
+            <input type="text" id="reg-address" placeholder="Số nhà, Đường, Quận/Huyện, Tỉnh/TP">
+          </div>
+          <div class="form-group">
+            <label>Mật khẩu (*):</label>
+            <input type="password" id="reg-password" placeholder="Tạo mật khẩu">
+          </div>
+          <div style="margin-bottom: 14px;">
+            <label style="font-size: 13px; font-weight: bold; display: block; margin-bottom: 5px;">Nhập lại mật khẩu (*):</label>
+            <input type="password" id="reg-confirm-password" placeholder="Nhập lại mật khẩu" required style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 4px; box-sizing: border-box;">
+          </div>
+          <button class="btn-primary" style="width: 100%; padding: 12px; font-size: 15px;" onclick="submitRegister()">TẠO TÀI KHOẢN MỚI</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- POPUP 2 BƯỚC: BƯỚC 1 NHẬP MÃ -> BƯỚC 2 ĐẶT MẬT KHẨU MỚI -->
+  <div id="reset-password-modal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.55); z-index:9999; align-items:center; justify-content:center;">
+    <div style="background:#fff; width:90%; max-width:380px; padding:24px; border-radius:10px; box-shadow:0 10px 30px rgba(0,0,0,0.2); position:relative;">
+      <button type="button" onclick="closeResetPasswordModal()" style="position:absolute; top:10px; right:14px; background:none; border:none; font-size:18px; cursor:pointer;">✕</button>
+
+      <!-- BƯỚC 1: CHỈ NHẬP MÃ XÁC NHẬN -->
+      <div id="reset-step-code">
+        <h3 style="margin:0 0 8px; font-size:18px; color:#222;">Bước 1: Xác nhận mã</h3>
+        <p id="reset-modal-desc" style="margin:0 0 14px; font-size:13px; color:#555;"></p>
+        <div style="display:flex; flex-direction:column; gap:10px;">
+          <input type="text" id="reset-verify-code" maxlength="6" placeholder="Nhập mã xác thực 6 chữ số" style="padding:10px; border:1px solid #ccc; border-radius:6px;">
+          <p id="reset-code-msg" style="margin:0; font-size:13px; color:#dc2626;"></p>
+          <button type="button" onclick="confirmVerificationCode()" style="padding:10px; border:none; border-radius:6px; background:#ee4d2d; color:#fff; font-weight:600; cursor:pointer;">Xác nhận mã</button>
+        </div>
+      </div>
+
+      <!-- BƯỚC 2: CHỈ HIỆN SAU KHI MÃ XÁC NHẬN HỢP LỆ -->
+      <div id="reset-step-password" style="display:none;">
+        <h3 style="margin:0 0 8px; font-size:18px; color:#222;">Bước 2: Đặt lại mật khẩu</h3>
+        <p style="margin:0 0 14px; font-size:13px; color:#555;">Mã đã được xác nhận. Nhập mật khẩu mới cho tài khoản.</p>
+        <div style="display:flex; flex-direction:column; gap:10px;">
+          <input type="password" id="reset-new-password" placeholder="Nhập mật khẩu mới" style="padding:10px; border:1px solid #ccc; border-radius:6px;">
+          <input type="password" id="reset-confirm-password" placeholder="Xác nhận mật khẩu mới" style="padding:10px; border:1px solid #ccc; border-radius:6px;">
+          <p id="reset-password-msg" style="margin:0; font-size:13px; color:#dc2626;"></p>
+          <button type="button" onclick="submitResetPasswordWithCode()" style="padding:10px; border:none; border-radius:6px; background:#16a34a; color:#fff; font-weight:600; cursor:pointer;">Lưu mật khẩu mới</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Khai báo fbAsyncInit TRƯỚC khi tải SDK Facebook -->
+  <script>
+    window.fbAsyncInit = function() {
+      FB.init({
+        appId      : '968369666096102',
+        cookie     : true,
+        xfbml      : true,
+        version    : 'v21.0'
+      });
+    };
+  </script>
+  <script async defer crossorigin="anonymous" src="https://connect.facebook.net/vi_VN/sdk.js"></script>
+
+  <script>
+  let resetTargetEmail = '';
+  let verifiedResetCode = '';
+
+  function switchTab(tab) {
+    document.getElementById('tab-login').classList.toggle('active', tab === 'login');
+    document.getElementById('tab-register').classList.toggle('active', tab === 'register');
+    document.getElementById('panel-login').classList.toggle('hidden', tab !== 'login');
+    document.getElementById('panel-register').classList.toggle('hidden', tab !== 'register');
+  }
+
+  async function submitLogin() {
+    const email = document.getElementById('login-email').value.trim();
+    const password = document.getElementById('login-password').value.trim();
+    if (!email || !password) return alert('Vui lòng nhập đầy đủ Email và Mật khẩu!');
+
+    const res = await fetch('/api/auth/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, password })
+    });
+    const data = await res.json();
+    if (data.success) {
+      localStorage.setItem('techgear_user', JSON.stringify(data.user));
+      localStorage.setItem('techgear_token', data.token);
+      window.location.href = '/';
+    } else alert(data.message);
+  }
+
+  async function submitRegister() {
+  const email = document.getElementById('reg-email').value.trim();
+  const fullName = document.getElementById('reg-name').value.trim();
+  const shippingAddress = document.getElementById('reg-address').value.trim();
+  const password = document.getElementById('reg-password').value.trim();
+  const confirmPassword = document.getElementById('reg-confirm-password').value;
+
+  if (!email || !fullName || !shippingAddress || !password) {
+    return alert('Vui lòng điền đầy đủ tất cả các thông tin bắt buộc!');
+  }
+  if (password !== confirmPassword) {
+    return alert('Mật khẩu và nhập lại mật khẩu không khớp!');
+  }
+
+  const res = await fetch('/api/auth/register', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email, fullName, shippingAddress, password })
+  });
+  const data = await res.json();
+  if (data.success) {
+    alert(data.message);
+    switchTab('login');
+    document.getElementById('login-email').value = email;
+  } else {
+    alert(data.message);
+  }
+}
+
+  function openResetPasswordModal(email) {
+    resetTargetEmail = email;
+    verifiedResetCode = '';
+
+    const modal = document.getElementById('reset-password-modal');
+    const desc = document.getElementById('reset-modal-desc');
+    if (desc) desc.innerHTML = `Mã đã gửi tới <strong>${email}</strong> (nhớ kiểm tra cả mục Spam).`;
+
+    document.getElementById('reset-step-code').style.display = 'block';
+    document.getElementById('reset-step-password').style.display = 'none';
+
+    document.getElementById('reset-verify-code').value = '';
+    document.getElementById('reset-new-password').value = '';
+    document.getElementById('reset-confirm-password').value = '';
+    document.getElementById('reset-code-msg').textContent = '';
+    document.getElementById('reset-password-msg').textContent = '';
+
+    if (modal) modal.style.display = 'flex';
+  }
+
+  function closeResetPasswordModal() {
+    const modal = document.getElementById('reset-password-modal');
+    if (modal) modal.style.display = 'none';
+    verifiedResetCode = '';
+  }
+
+  async function recoverPassword(event) {
+    if (event) event.preventDefault();
+
+    const loginEmailInput = document.getElementById('login-email');
+    const defaultEmail = loginEmailInput ? loginEmailInput.value.trim() : '';
+
+    const email = prompt('Nhập địa chỉ email tài khoản để nhận mã khôi phục mật khẩu:', defaultEmail);
+    if (!email) return;
+
+    const trimmedEmail = email.trim().toLowerCase();
+    if (!trimmedEmail) return;
+
+    try {
+      const res = await fetch('/api/user/send-verification-code', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: trimmedEmail })
+      });
+      const data = await res.json();
+
+      if (res.ok && data.success) {
+        openResetPasswordModal(trimmedEmail);
+      } else {
+        alert(data.message || 'Không thể gửi mã khôi phục. Vui lòng kiểm tra lại email.');
+      }
+    } catch (err) {
+      console.error('Lỗi quên mật khẩu:', err);
+      alert('Lỗi kết nối tới máy chủ khi gửi yêu cầu khôi phục mật khẩu.');
+    }
+  }
+
+  async function confirmVerificationCode() {
+    const code = document.getElementById('reset-verify-code').value.trim();
+    const msg = document.getElementById('reset-code-msg');
+
+    if (!code) {
+      msg.textContent = 'Vui lòng nhập mã xác thực 6 chữ số.';
+      return;
+    }
+
+    try {
+      const res = await fetch('/api/user/verify-code', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: resetTargetEmail, code })
+      });
+      const data = await res.json();
+
+      if (res.ok && data.success) {
+        verifiedResetCode = code;
+        msg.textContent = '';
+        document.getElementById('reset-step-code').style.display = 'none';
+        document.getElementById('reset-step-password').style.display = 'block';
+      } else {
+        msg.textContent = data.message || 'Mã xác thực không đúng.';
+      }
+    } catch (err) {
+      console.error(err);
+      msg.textContent = 'Lỗi kết nối tới máy chủ.';
+    }
+  }
+
+  async function submitResetPasswordWithCode() {
+    const newPassword = document.getElementById('reset-new-password').value;
+    const confirmPassword = document.getElementById('reset-confirm-password').value;
+    const msg = document.getElementById('reset-password-msg');
+
+    if (!verifiedResetCode) {
+      msg.textContent = 'Vui lòng xác nhận mã ở Bước 1 trước.';
+      return;
+    }
+    if (!newPassword) {
+      msg.textContent = 'Vui lòng nhập mật khẩu mới.';
+      return;
+    }
+    if (newPassword !== confirmPassword) {
+      msg.textContent = 'Mật khẩu xác nhận không khớp.';
+      return;
+    }
+
+    try {
+      const res = await fetch('/api/user/reset-password', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          email: resetTargetEmail,
+          code: verifiedResetCode,
+          newPassword
+        })
+      });
+      const data = await res.json();
+
+      if (res.ok && data.success) {
+        alert(data.message || 'Đặt lại mật khẩu thành công!');
+        closeResetPasswordModal();
+        document.getElementById('login-email').value = resetTargetEmail;
+        document.getElementById('login-password').value = '';
+      } else {
+        msg.textContent = data.message || 'Không thể đặt lại mật khẩu.';
+      }
+    } catch (err) {
+      console.error(err);
+      msg.textContent = 'Lỗi kết nối tới máy chủ.';
+    }
+  }
+
+  async function handleGoogleCredentialResponse(response) {
+    const res = await fetch('/api/auth/google', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ credential: response.credential })
+    });
+    const data = await res.json();
+    if (data.success) {
+      localStorage.setItem('techgear_user', JSON.stringify(data.user));
+      localStorage.setItem('techgear_token', data.token);
+      alert(data.message);
+      window.location.href = '/';
+    } else {
+      alert(data.message);
+    }
+  }
+
+  (function checkFacebookErrorQuery() {
+    const params = new URLSearchParams(window.location.search);
+    const fbError = params.get('fb_error');
+    if (fbError) {
+      alert(fbError);
+      window.history.replaceState({}, document.title, '/login');
+    }
+  })();
+
+  function loginWithRealFacebook() {
+    window.location.href = '/api/auth/facebook';
+  }
+
+  window.recoverPassword = recoverPassword;
+  window.openResetPasswordModal = openResetPasswordModal;
+  window.closeResetPasswordModal = closeResetPasswordModal;
+  window.confirmVerificationCode = confirmVerificationCode;
+  window.submitResetPasswordWithCode = submitResetPasswordWithCode;
+  window.handleGoogleCredentialResponse = handleGoogleCredentialResponse;
+  window.loginWithRealFacebook = loginWithRealFacebook;
+
+
+    async function handleGoogleCredentialResponse(response) {
+      const res = await fetch('/api/auth/google', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ credential: response.credential })
+      });
+      const data = await res.json();
+      if (data.success) {
+        localStorage.setItem('techgear_user', JSON.stringify(data.user));
+        localStorage.setItem('techgear_token', data.token);
+        alert(data.message);
+        window.location.href = '/';
+      } else {
+        alert(data.message);
+      }
+    }
+
+    (function checkFacebookErrorQuery() {
+      const params = new URLSearchParams(window.location.search);
+      const fbError = params.get('fb_error');
+      if (fbError) {
+        alert(fbError);
+        window.history.replaceState({}, document.title, '/login');
+      }
+    })();
+
+    function loginWithRealFacebook() {
+      window.location.href = '/api/auth/facebook';
+    }
+  </script>
+</body>
+</html>
